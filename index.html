@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volta para casa · 18 de agosto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --kinari:#F3EEE3;
+    --sumi:#2B2724;
+    --kaki:#A8562E;
+    --ceu:#8AA6B8;
+    --muted:#8C857A;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    background:var(--kinari);
+    color:var(--sumi);
+    font-family:'DM Mono', monospace;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:2rem;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{ text-align:center; max-width:560px; width:100%; }
+
+  .sun{ position:relative; width:120px; height:120px; margin:0 auto 2.4rem; }
+  .sun svg{ width:100%; height:100%; display:block; }
+
+  .eyebrow{
+    font-size:11px; letter-spacing:0.24em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:0.5rem;
+  }
+  .target{
+    font-family:'Instrument Serif', serif; font-style:italic;
+    font-size:clamp(24px,5vw,32px); color:var(--sumi); margin-bottom:2.6rem;
+    font-weight:400;
+  }
+
+  .grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:2.4rem; }
+  .num{ font-family:'Instrument Serif', serif; font-size:clamp(44px,11vw,64px); line-height:1; }
+  .num.soft{ color:var(--muted); }
+  .lbl{ font-size:10px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); margin-top:8px; }
+
+  .track{ width:100%; height:2px; background:rgba(43,39,36,0.10); border-radius:2px; overflow:hidden; margin-bottom:0.7rem; }
+  .fill{ height:100%; width:0%; background:var(--kaki); transition:width 0.6s ease; }
+  .pct{ font-size:11px; letter-spacing:0.06em; color:var(--muted); }
+
+  .done{ font-family:'Instrument Serif', serif; font-style:italic; font-size:clamp(26px,6vw,34px); grid-column:1 / -1; }
+
+  @media (prefers-reduced-motion: reduce){ .fill{ transition:none; } }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="sun" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(43,39,36,0.14)" stroke-width="1.5"/>
+        <clipPath id="rise"><rect id="riseRect" x="14" y="106" width="92" height="0"/></clipPath>
+        <circle cx="60" cy="60" r="46" fill="var(--kaki)" clip-path="url(#rise)"/>
+      </svg>
+    </div>
+
+    <p class="eyebrow">volta para casa</p>
+    <p class="target">18 de agosto de 2026</p>
+
+    <div class="grid" id="grid">
+      <div><div class="num" id="d">–</div><div class="lbl">dias</div></div>
+      <div><div class="num" id="h">–</div><div class="lbl">horas</div></div>
+      <div><div class="num" id="m">–</div><div class="lbl">min</div></div>
+      <div><div class="num soft" id="s">–</div><div class="lbl">seg</div></div>
+    </div>
+
+    <div class="track"><div class="fill" id="bar"></div></div>
+    <p class="pct" id="pct"></p>
+  </main>
+
+<script>
+  var target = new Date(2026, 7, 18, 0, 0, 0);
+  var start  = new Date(2026, 6, 2, 0, 0, 0);
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function tick(){
+    var now = new Date();
+    var diff = target - now;
+    var grid = document.getElementById('grid');
+    if (diff <= 0){
+      grid.innerHTML = '<div class="done">você chegou. respira.</div>';
+      document.getElementById('bar').style.width = '100%';
+      document.getElementById('riseRect').setAttribute('y','14');
+      document.getElementById('riseRect').setAttribute('height','92');
+      document.getElementById('pct').textContent = 'Londrina, a Stella e o forno te esperam.';
+      return;
+    }
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor((diff % 86400000) / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    var s = Math.floor((diff % 60000) / 1000);
+    document.getElementById('d').textContent = d;
+    document.getElementById('h').textContent = pad(h);
+    document.getElementById('m').textContent = pad(m);
+    document.getElementById('s').textContent = pad(s);
+
+    var p = Math.max(0, Math.min(100, ((now - start) / (target - start)) * 100));
+    document.getElementById('bar').style.width = p.toFixed(1) + '%';
+    document.getElementById('pct').textContent = p.toFixed(0) + '% do caminho já percorrido';
+
+    var rect = document.getElementById('riseRect');
+    var riseH = (p / 100) * 92;
+    rect.setAttribute('y', (106 - riseH).toFixed(1));
+    rect.setAttribute('height', riseH.toFixed(1));
+
+    setTimeout(tick, 1000);
+  }
+  tick();
+</script>
+</body>
+</html>
